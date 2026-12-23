@@ -1,0 +1,28 @@
+name: Build DreamWash (Windows VST3)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target DreamWash_VST3 --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v6
+        with:
+          name: DreamWash-Windows-VST3
+          path: build/DreamWash_artefacts/Release/VST3
+          if-no-files-found: error
